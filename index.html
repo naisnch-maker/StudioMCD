@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudioMCD - Análisis de Mercado</title>
+  <script>
+    try {
+      if (localStorage.getItem('studiomcd_theme') === 'light') {
+        document.documentElement.dataset.theme = 'light';
+      }
+    } catch (error) {
+      console.warn('No se pudo leer la preferencia de tema inicial.', error);
+    }
+    document.documentElement.style.setProperty('--brightness-overlay-color', '#ffffff');
+    document.documentElement.style.setProperty('--brightness-overlay-opacity', '0');
+    try {
+      localStorage.setItem('studiomcd_brightness', '100');
+    } catch (error) {
+      console.warn('No se pudo guardar el brillo máximo al iniciar la aplicación.', error);
+    }
+  </script>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="ambientBubbleField" class="ambient-bubble-field" aria-hidden="true"></div>
+  <div id="appShell" hidden>
+  <!-- Header -->
+  <header class="navbar">
+    <div class="navbar-brand-group">
+      <div class="logo">
+        <span class="logo-icon" aria-hidden="true">
+          <svg class="logo-chart" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 19.5H20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            <rect x="5.25" y="12" width="3.5" height="6" rx="1.2" fill="currentColor" opacity=".72" />
+            <rect x="10.25" y="8.5" width="3.5" height="9.5" rx="1.2" fill="currentColor" opacity=".86" />
+            <rect x="15.25" y="4.5" width="3.5" height="13.5" rx="1.2" fill="currentColor" />
+            <path d="m5.5 9.5 4-3 3.5 1 5-4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span class="logo-text">Studio<span class="highlight">MCD</span></span>
+      </div>
+      <time id="workspaceDateTime" class="workspace-datetime" aria-label="Fecha y hora actual"></time>
+    </div>
+    <div class="navbar-actions">
+      <div class="notification-menu">
+        <button id="notificationToggle" class="notification-toggle" type="button" aria-expanded="false" aria-controls="notificationPopover">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M10 21h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+          <span id="notificationCount" class="notification-count" hidden></span>
+        </button>
+        <section id="notificationPopover" class="notification-popover" aria-label="Notificaciones" hidden>
+          <div class="notification-popover-heading">
+            <h2 id="notificationPopoverTitle">Notificaciones</h2>
+            <button id="notificationPopoverClose" class="icon-button" type="button" aria-label="Cerrar">×</button>
+          </div>
+          <div id="notificationPopoverList" class="notification-history-list" aria-live="polite"></div>
+        </section>
+      </div>
+      <div id="accountControls" class="account-controls" hidden>
+        <span id="accountWelcome" class="account-welcome"></span>
+      </div>
+    </div>
+  </header>
+  <aside id="moduleSideRail" class="module-side-rail" aria-label="Navegación del espacio de trabajo" aria-hidden="true">
+    <span class="module-side-brand" role="img" aria-label="StudioMCD">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M4 19.5H20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        <rect x="5.25" y="12" width="3.5" height="6" rx="1.2" fill="currentColor" opacity=".72" />
+        <rect x="10.25" y="8.5" width="3.5" height="9.5" rx="1.2" fill="currentColor" opacity=".86" />
+        <rect x="15.25" y="4.5" width="3.5" height="13.5" rx="1.2" fill="currentColor" />
+        <path d="m5.5 9.5 4-3 3.5 1 5-4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </span>
+    <nav id="moduleSideNav" class="module-top-nav module-side-nav" aria-label="Módulos principales"></nav>
+    <div id="moduleSideHome" class="module-side-home"></div>
+  </aside>
+
+  <aside id="settingsDrawer" class="settings-drawer" aria-label="Panel de configuración" hidden>
+    <div class="settings-drawer-heading">
+      <div>
+        <span class="sub-tag">PREFERENCIAS</span>
+        <h2>Configuración</h2>
+      </div>
+      <button id="settingsCloseButton" class="icon-button" type="button" aria-label="Cerrar configuración">×</button>
+    </div>
+    <nav class="settings-nav" aria-label="Opciones de configuración">
+      <button type="button" class="settings-nav-item active" data-settings-section="account" aria-pressed="true">Cuenta</button>
+      <button type="button" class="settings-nav-item" data-settings-section="language" aria-pressed="false">Idioma</button>
+      <button type="button" class="settings-nav-item" data-settings-section="notifications" aria-pressed="false">Notificaciones</button>
+      <button type="button" class="settings-nav-item" data-settings-section="preferences" aria-pressed="false">Ajustes</button>
+    </nav>
+    <div class="settings-content">
+      <section id="settingsAccountSection" class="settings-section">
+        <h3>Cuenta</h3>
+        <p><span>Tipo de perfil:</span> <strong id="settingsAccountType"></strong></p>
+        <form id="settingsProfileForm" class="settings-account-form">
+          <label id="settingsFullNameLabel" for="settingsFullName">Nombre completo</label>
+          <input id="settingsFullName" type="text" minlength="2" maxlength="100" autocomplete="name" required />
+          <div class="settings-account-inline-fields">
+            <div>
+              <label for="settingsPhone">Teléfono (opcional)</label>
+              <input id="settingsPhone" type="tel" maxlength="32" autocomplete="tel" />
+            </div>
+            <div>
+              <label for="settingsCity">Ciudad (opcional)</label>
+              <input id="settingsCity" type="text" maxlength="100" autocomplete="address-level2" />
+            </div>
+          </div>
+          <button class="btn-primary settings-action" type="submit">Guardar perfil</button>
+          <p id="settingsProfileStatus" class="form-status" role="status" aria-live="polite"></p>
+        </form>
+        <form id="settingsCredentialsForm" class="settings-account-form">
+          <label for="settingsEmail">Correo electrónico</label>
+          <input id="settingsEmail" type="email" maxlength="254" autocomplete="email" required />
+          <label for="settingsNewPassword">Nueva contraseña (opcional)</label>
+          <input id="settingsNewPassword" type="password" minlength="8" autocomplete="new-password" />
+          <label for="settingsConfirmPassword">Confirmar nueva contraseña</label>
+          <input id="settingsConfirmPassword" type="password" minlength="8" autocomplete="new-password" />
+          <div id="settingsChallengeVerification" hidden>
+            <p id="settingsPasswordChallengeQuestion" class="input-hint"></p>
+            <label for="settingsChallengeAnswer">Respuesta de desafío</label>
+            <input id="settingsChallengeAnswer" type="password" maxlength="100" autocomplete="off" />
+          </div>
+          <p class="input-hint">Deja la contraseña vacía si no deseas cambiarla.</p>
+          <button class="btn-secondary settings-action" type="submit">Actualizar acceso</button>
+          <p id="settingsCredentialsStatus" class="form-status" role="status" aria-live="polite"></p>
+        </form>
+        <form id="settingsChallengeSetupForm" class="settings-account-form" hidden>
+          <h4>Configura tu pregunta de desafío</h4>
+          <p>Necesitarás la respuesta para cambiar o recuperar tu contraseña, y para confirmar la eliminación de la cuenta.</p>
+          <label for="settingsChallengeQuestion">Pregunta de desafío</label>
+          <select id="settingsChallengeQuestion" required>
+            <option value="" disabled selected>Elige una pregunta</option>
+            <option value="first_pet">¿Cuál fue el nombre de tu primera mascota?</option>
+            <option value="birth_city">¿En qué ciudad naciste?</option>
+            <option value="childhood_nickname">¿Cuál era tu apodo de infancia?</option>
+            <option value="first_school">¿Cómo se llamaba tu primera escuela?</option>
+          </select>
+          <label for="settingsChallengeSetupAnswer">Respuesta</label>
+          <input id="settingsChallengeSetupAnswer" type="password" minlength="2" maxlength="100" autocomplete="new-password" required />
+          <button class="btn-secondary settings-action" type="submit">Guardar pregunta de desafío</button>
+          <p id="settingsChallengeSetupStatus" class="form-status" role="status" aria-live="polite"></p>
+        </form>
+        <section class="settings-danger-zone" aria-labelledby="accountDeletionTitle">
+          <h4 id="accountDeletionTitle">Eliminar cuenta</h4>
+          <p>Esta acción es permanente. Se eliminarán tu perfil, tus reseñas y tus encuestas.</p>
+          <form id="accountDeletionForm" class="settings-account-form">
+            <label for="accountDeletionConfirmation">Escribe ELIMINAR para confirmar</label>
+            <input id="accountDeletionConfirmation" type="text" autocomplete="off" required />
+            <label for="accountDeletionReason">Motivo de abandono</label>
+            <select id="accountDeletionReason" required>
+              <option value="" disabled selected>Selecciona un motivo</option>
+              <option value="no_longer_needed">Ya no necesito la plataforma</option>
+              <option value="technical_issues">Problemas técnicos</option>
+              <option value="missing_value">No encuentro lo que necesito</option>
+              <option value="privacy_concern">Preocupaciones de privacidad</option>
+              <option value="business_closed">Cierre o cambio de negocio</option>
+              <option value="other">Otro motivo</option>
+            </select>
+            <label for="accountDeletionImprovement">¿Qué podríamos mejorar?</label>
+            <textarea id="accountDeletionImprovement" rows="3" maxlength="1000" required></textarea>
+            <p id="accountDeletionChallengePrompt" class="input-hint"></p>
+            <label for="accountDeletionChallengeAnswer">Respuesta de desafío</label>
+            <input id="accountDeletionChallengeAnswer" type="password" maxlength="100" autocomplete="off" required />
+            <button class="btn-danger settings-action" type="submit">Eliminar mi cuenta permanentemente</button>
+            <p id="accountDeletionStatus" class="form-status" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+        <div class="settings-username-form">
+          <label for="settingsUsername">Identificador (@usuario)</label>
+          <input id="settingsUsername" type="text" minlength="3" maxlength="31" autocomplete="username" />
+          <p id="settingsUsernameStatus" class="settings-help" role="status" aria-live="polite"></p>
+          <button id="saveSettingsUsername" class="btn-secondary settings-action" type="button">Guardar @usuario</button>
+        </div>
+      </section>
+      <section id="settingsLanguageSection" class="settings-section" hidden>
+        <h3>Idioma</h3>
+        <p>Selecciona el idioma de la interfaz.</p>
+        <div class="settings-language-pills" role="radiogroup" aria-label="Idioma de la aplicación">
+          <button class="settings-language-pill" type="button" role="radio" aria-checked="true" data-language="es">Español</button>
+          <button class="settings-language-pill" type="button" role="radio" aria-checked="false" data-language="en">English</button>
+          <button class="settings-language-pill" type="button" role="radio" aria-checked="false" data-language="zh-CN">简体中文</button>
+          <button class="settings-language-pill" type="button" role="radio" aria-checked="false" data-language="fr">Français</button>
+          <button class="settings-language-pill" type="button" role="radio" aria-checked="false" data-language="it">Italiano</button>
+        </div>
+      </section>
+      <section id="settingsNotificationsSection" class="settings-section" hidden>
+        <h3>Notificaciones</h3>
+        <p>Consulta alertas dentro de StudioMCD y recibe avisos del navegador si autorizas las notificaciones.</p>
+        <button id="notificationPermissionButton" class="btn-primary settings-action" type="button">Activar notificaciones</button>
+        <p id="notificationStatus" class="form-status" role="status" aria-live="polite"></p>
+        <div class="notification-history">
+          <div class="notification-history-heading">
+            <h4>Historial de alertas</h4>
+            <button id="clearNotificationHistoryButton" class="btn-secondary" type="button">Limpiar historial</button>
+          </div>
+          <p id="notificationHistoryStatus" class="input-hint">Las alertas se conservan aquí aunque el navegador no tenga permiso.</p>
+          <div id="notificationHistoryList" class="notification-history-list" aria-live="polite"></div>
+        </div>
+      </section>
+      <section id="settingsPreferencesSection" class="settings-section" hidden>
+        <h3>Ajustes</h3>
+        <p>Personaliza la apariencia de la aplicación.</p>
+        <button class="btn-theme" id="themeToggle" type="button" aria-pressed="false">
+          <span class="theme-indicator" aria-hidden="true"></span>
+          <span id="themeToggleLabel">Modo oscuro</span>
+        </button>
+        <div class="settings-brightness">
+          <label for="settingsBrightness">Brillo de la pantalla <output id="settingsBrightnessValue" for="settingsBrightness">100%</output></label>
+          <input id="settingsBrightness" type="range" min="0" max="100" step="5" value="100" aria-label="Brillo de la pantalla" />
+          <div class="settings-brightness-labels"><span>Más oscuro</span><span>Más claro</span></div>
+        </div>
+      </section>
+    </div>
+    <div class="settings-drawer-footer">
+      <button id="signOutButton" class="account-signout settings-signout" type="button">Cerrar sesión</button>
+    </div>
+  </aside>
+  <div id="notificationToast" class="notification-toast" role="status" aria-live="polite" hidden>
+    <strong id="notificationToastTitle"></strong>
+    <span id="notificationToastBody"></span>
+  </div>
+
+  <!-- Main Container -->
+  <main class="container" data-motion-root>
+    <!-- Hero Section -->
+    <section class="hero" id="mainHero">
+      <div class="hero-brand" aria-label="StudioMCD">
+        <div class="hero-brand-lockup">
+          <span class="hero-brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M4 19.5H20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              <rect x="5.25" y="12" width="3.5" height="6" rx="1.2" fill="currentColor" opacity=".72" />
+              <rect x="10.25" y="8.5" width="3.5" height="9.5" rx="1.2" fill="currentColor" opacity=".86" />
+              <rect x="15.25" y="4.5" width="3.5" height="13.5" rx="1.2" fill="currentColor" />
+              <path d="m5.5 9.5 4-3 3.5 1 5-4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <span class="hero-brand-name">Studio<span>MCD</span></span>
+        </div>
+        <span class="hero-brand-subtitle">Análisis de mercado</span>
+      </div>
+
+      <div class="hero-control-row" aria-label="Accesos principales">
+        <button class="hero-home-control" id="moduleHomeButton" type="button" aria-label="Ir al inicio" hidden>
+          <span aria-hidden="true">⌂</span>
+        </button>
+        <label class="hero-search" for="heroSearch">
+          <span aria-hidden="true">⌕</span>
+          <input id="heroSearch" type="search" placeholder="Buscar marcas o comentarios" aria-label="Buscar marcas o comentarios" />
+        </label>
+        <button class="hero-company-control" id="companyDashboardTab" type="button" role="tab" aria-selected="false" aria-controls="companyDashboardModule" data-view-target="companyDashboard" hidden>
+          <span aria-hidden="true">●<svg class="mobile-company-dashboard-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" focusable="false">
+            <path d="M4 10V20h16V10M3 9l2-5h14l2 5" />
+            <path d="M3 9c0 2 3 2 4 0 1 2 4 2 5 0 1 2 4 2 5 0 1 2 4 2 4 0M9 20v-6h6v6" />
+          </svg></span>
+          <span>Mi empresa</span>
+        </button>
+        <button class="hero-settings-control" id="settingsToggle" type="button" aria-expanded="false" aria-controls="settingsDrawer">
+          <span aria-hidden="true">⚙</span>
+          <span>Configuración</span>
+        </button>
+      </div>
+
+      <div class="hero-copy">
+        <h1>El pulso de tus marcas, en un solo lugar</h1>
+        <p class="hero-subtitle">Perspectiva clara para marcas que quieren crecer</p>
+        <div class="hero-info-pills" role="group" aria-label="Información sobre StudioMCD">
+          <button class="hero-info-pill" type="button" data-hero-info-open="how" aria-haspopup="dialog" aria-controls="heroInfoOverlay">¿Cómo funciona?</button>
+          <button class="hero-info-pill" type="button" data-hero-info-open="origin" aria-haspopup="dialog" aria-controls="heroInfoOverlay">¿De dónde surgió?</button>
+        </div>
+        <p class="hero-description">Consulta métricas clave, registra opiniones reales, compara el desempeño entre marcas y explora lo que dicen tus clientes para tomar mejores decisiones.</p>
+      </div>
+
+      <nav class="module-nav hero-module-deck" aria-label="Módulos principales" role="tablist">
+        <button class="module-tab active" id="pulseTab" type="button" role="tab" aria-selected="true" aria-controls="pulseModule" data-view-target="pulse"><span class="module-tab-title">Pulso de marcas</span><span class="module-tab-description">Metricas generales y desempeño de cada empresa</span></button>
+        <button class="module-tab" id="reviewsTab" type="button" role="tab" aria-selected="false" aria-controls="reviewsModule" data-view-target="reviews"><span class="module-tab-title">Registro y comentarios</span><span class="module-tab-description">Consulta reseñas y comparte tus opiniones sobre las empresas</span></button>
+        <button class="module-tab" id="companiesTab" type="button" role="tab" aria-selected="false" aria-controls="companiesModule" data-view-target="companies"><span class="module-tab-title">Empresas</span><span class="module-tab-description">Consulta el desempeño, la reputacion y las opiniones de cada empresa</span></button>
+        <button class="module-tab" id="surveysTab" type="button" role="tab" aria-selected="false" aria-controls="surveysModule" data-view-target="surveys"><span class="module-tab-title">Encuestas</span><span class="module-tab-description">Escucha a tus clientes y descubre que necesita mejorar cada empresa</span></button>
+        <button class="module-tab" id="comparatorTab" type="button" role="tab" aria-selected="false" aria-controls="comparatorModule" data-view-target="comparator"><span class="module-tab-title">Comparador</span><span class="module-tab-description">Compara el desempeño y los drivers de compra de dos empresas</span></button>
+      </nav>
+
+      <div
+        id="heroInfoOverlay"
+        class="hero-info-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="heroInfoDialogTitle"
+        aria-hidden="true"
+        tabindex="-1"
+        hidden
+      >
+        <div class="hero-info-panel-header">
+          <h2 id="heroInfoDialogTitle">¿Cómo funciona StudioMCD?</h2>
+          <button id="heroInfoCloseButton" class="hero-info-close" type="button" aria-label="Cerrar panel informativo">Cerrar <span aria-hidden="true">×</span></button>
+        </div>
+        <span id="heroInfoHowTab" class="hero-info-tab" aria-hidden="true" hidden></span>
+        <span id="heroInfoOriginTab" class="hero-info-tab" aria-hidden="true" hidden></span>
+        <section id="heroInfoHowPanel" class="hero-info-content" role="region" aria-labelledby="heroInfoDialogTitle">
+          <div class="hero-info-cards">
+            <article class="hero-info-card hero-info-card-intro">
+              <h3>Propósito y visión</h3>
+              <p>StudioMCD es una plataforma web enfocada en el análisis de mercado, la medición del pulso de marca y la gestión de la percepción de los clientes en un solo lugar. Su objetivo principal es ayudar a emprendedores, empresas y analistas a consultar métricas clave, registrar opiniones reales y entender qué dicen los consumidores sobre distintas marcas para tomar decisiones basadas en datos claros, ágiles y respaldados por evidencia real.</p>
+            </article>
+            <article class="hero-info-card">
+              <h3>Exploración, métricas y lectura de marcas</h3>
+              <p>Al ingresar, el usuario cuenta con un acceso rápido mediante el buscador superior para localizar marcas o comentarios específicos de forma inmediata, así como una navegación centralizada desde la tarjeta interactiva principal que despliega los distintos módulos de trabajo. A través de sus secciones, cualquier usuario puede explorar el desempeño general de cada empresa, visualizar el total de reseñas registradas, revisar el promedio de calificación y analizar la distribución entre opiniones positivas, neutrales y negativas para entender qué mueve realmente la percepción del público.</p>
+            </article>
+            <article class="hero-info-card">
+              <h3>Participación, comparación y gestión estratégica</h3>
+              <p>Además, la plataforma permite registrar nuevos comentarios y valoraciones, participar o crear encuestas para recopilar información directa del público, comparar el rendimiento entre varias marcas lado a lado, gestionar la información propia desde el apartado de Mi empresa y ajustar las preferencias de uso en Configuración. De esta manera, el usuario puede sacarle provecho tanto para evaluar la reputación de su propio negocio como para estudiar a la competencia, detectar oportunidades de mejora y monitorear la evolución del mercado de forma organizada y sencilla.</p>
+            </article>
+          </div>
+        </section>
+        <section id="heroInfoOriginPanel" class="hero-info-content" role="region" aria-labelledby="heroInfoDialogTitle" hidden>
+          <div class="hero-info-cards">
+            <article class="hero-info-card hero-info-card-intro">
+              <p>Esta plataforma nació con el propósito de modernizar y facilitar el estudio de mercado, dejando atrás los análisis lentos y manuales de la forma tradicional. StudioMCD centraliza los datos clave, interpreta el pulso de las marcas y recomienda estrategias accionables para hacer el trabajo más ágil, claro y fundamentado.</p>
+              <h3>El significado detrás de su diseño:</h3>
+              <p>Cada elemento visual de la interfaz tiene una razón estratégica dentro del mercadeo:</p>
+            </article>
+            <article class="hero-info-card">
+              <h3>Las etiquetas (Tags):</h3>
+              <p>En el mercadeo estratégico, la etiqueta funciona como un ancla de posicionamiento y una palanca de diferenciación. Es el punto de contacto que identifica, describe y materializa la promesa de una marca frente a la competencia. En la web, las etiquetas organizan la identidad y el estado de cada análisis de forma inmediata.</p>
+            </article>
+            <article class="hero-info-card">
+              <h3>Las burbujas:</h3>
+              <p>Representan el concepto de las burbujas de mercado —esos fenómenos donde el interés, la euforia o la especulación inflan el valor o la atención sobre un producto por encima de lo habitual. Visualmente, las burbujas en la plataforma encapsulan cada módulo y métrica para ayudarte a detectar rápidamente dónde se concentra el movimiento y evitar que las decisiones se basen en ruido pasajero.</p>
+            </article>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- Dashboard Section -->
+    <section id="pulseModule" class="module-page dashboard-section" role="tabpanel" aria-labelledby="pulseTab">
+      <div class="section-title-group module-heading">
+        <span class="sub-tag">MÓDULO 01</span>
+        <h2>Pulso de marcas</h2>
+        <p>Métricas generales y desempeño de cada empresa.</p>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <span class="metric-label">Comentarios</span>
+          <h2 id="kpi-total" data-no-count>0</h2>
+          <span class="metric-trend">Reseñas registradas</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Sentimiento promedio</span>
+          <h2 id="kpi-score" data-no-count>0/100</h2>
+          <span class="metric-trend">Promedio general</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Opiniones positivas</span>
+          <h2 id="kpi-positive" data-no-count>0%</h2>
+          <span class="metric-trend">Del total de reseñas</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Marca líder</span>
+          <h2 id="kpi-leader" class="text-brand" data-no-count>-</h2>
+          <span class="metric-trend" id="kpi-leader-score" data-no-count>0/100 promedio</span>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <div class="card-heading">
+          <div class="module-chart-heading">
+            <div class="module-chart-heading-copy">
+              <h3>Desempeño por empresa</h3>
+              <p class="card-subtitle">Explora el sentimiento de cada marca y abre su ficha.</p>
+            </div>
+          </div>
+          <span class="chart-legend"><i></i> Positivas <i></i> Neutrales <i></i> Negativas</span>
+        </div>
+        <div id="brandPulseContainer" class="brand-pulse-list">
+        </div>
+      </div>
+    </section>
+
+    <section id="reviewsModule" class="module-page review-page" role="tabpanel" aria-labelledby="reviewsTab" hidden>
+      <div class="section-title-group module-heading">
+        <span class="sub-tag">MÓDULO 02</span>
+        <h2>Registro y comentarios</h2>
+        <p>Consulta reseñas y comparte tus opiniones sobre las empresas.</p>
+      </div>
+
+      <div id="reviewTopGrid" class="review-top-grid">
+        <section class="card-box form-box" id="evaluationFormSection">
+          <h2>Comparte tu opinión</h2>
+          <p class="card-subtitle">Una reseña breve y una puntuación ayudan a otras personas.</p>
+
+          <form id="evaluationForm">
+            <div class="review-form-fields">
+              <div class="form-group">
+                <label for="brandName">Empresa</label>
+                <input type="text" id="brandName" placeholder="Nombre de la empresa" required />
+              </div>
+              <div class="form-group">
+                <label for="category">Categoría</label>
+                <select id="category" required>
+                  <option value="" disabled selected>Selecciona una categoría</option>
+                  <option value="Tecnología">Tecnología</option>
+                  <option value="Belleza">Belleza</option>
+                  <option value="Moda">Moda</option>
+                  <option value="Café">Café</option>
+                  <option value="Joyería">Joyería</option>
+                  <option value="Gráfica y diseño">Gráfica y diseño</option>
+                  <option value="Alimentos">Alimentos</option>
+                  <option value="Alimentos y bebidas">Alimentos y bebidas</option>
+                  <option value="Deportes">Deportes</option>
+                  <option value="Retail">Retail</option>
+                  <option value="Logística">Logística</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="feedback">Opinión corta</label>
+              <textarea id="feedback" rows="2" maxlength="500" placeholder="¿Cómo fue tu experiencia? (máximo 500 caracteres)" required></textarea>
+              <div class="review-character-count-row">
+                <span class="input-hint">Máximo 500 caracteres.</span>
+                <output id="feedbackCharacterCount" class="review-character-count" for="feedback" aria-live="polite">0 / 500</output>
+              </div>
+            </div>
+            <fieldset class="rating-fieldset">
+              <legend>Puntuación por estrellas</legend>
+              <div id="reviewStarRating" class="star-rating-picker" role="radiogroup" aria-label="Puntuación del 1 al 5">
+                <button type="button" class="rating-star active" role="radio" aria-label="1 estrella" aria-checked="false" data-rating="1">★</button>
+                <button type="button" class="rating-star active" role="radio" aria-label="2 estrellas" aria-checked="false" data-rating="2">★</button>
+                <button type="button" class="rating-star active" role="radio" aria-label="3 estrellas" aria-checked="false" data-rating="3">★</button>
+                <button type="button" class="rating-star active" role="radio" aria-label="4 estrellas" aria-checked="false" data-rating="4">★</button>
+                <button type="button" class="rating-star active selected" role="radio" aria-label="5 estrellas" aria-checked="true" data-rating="5">★</button>
+              </div>
+            </fieldset>
+            <button type="submit" class="btn-primary">Publicar opinión</button>
+            <p id="reviewFormStatus" class="form-status" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <aside class="card-box review-overview">
+          <div class="module-chart-heading">
+            <div class="module-chart-heading-copy">
+              <span class="sub-tag">RESUMEN DE RESEÑAS</span>
+              <h2>La voz de la comunidad</h2>
+            </div>
+          </div>
+          <div id="reviewRatingSummary" class="rating-summary"></div>
+        </aside>
+      </div>
+
+      <section class="card-box comments-module">
+        <div class="comments-heading">
+          <div>
+            <span class="sub-tag">COMENTARIOS</span>
+            <h2 id="commentsTitle">Todas las empresas</h2>
+            <p class="card-subtitle">Busca una experiencia o filtra por empresa y puntuación.</p>
+          </div>
+          <input type="search" id="tableSearch" placeholder="Buscar comentario..." aria-label="Buscar comentarios" />
+        </div>
+        <div class="comment-controls">
+          <div id="brandFilters" class="brand-filters" aria-label="Filtrar por empresa"></div>
+          <div class="filter-tabs" aria-label="Filtrar por puntuación">
+            <button class="filter-btn active" data-filter="Todos">Todas</button>
+            <button class="filter-btn" data-filter="Positivo">4–5 estrellas</button>
+            <button class="filter-btn" data-filter="Neutral">3 estrellas</button>
+            <button class="filter-btn" data-filter="Negativo">1–2 estrellas</button>
+          </div>
+        </div>
+        <div id="evaluationList" class="comment-list-scroll" aria-label="Lista de comentarios"></div>
+      </section>
+    </section>
+
+    <section id="companyDashboardModule" class="module-page company-dashboard" role="tabpanel" aria-labelledby="companyDashboardTab" hidden>
+      <div class="section-title-group">
+        <span class="sub-tag">MÓDULO 06 · PANEL PRIVADO</span>
+        <h2 id="companyDashboardTitle">Mi empresa</h2>
+        <p>Consulta el pulso, las opiniones y la participación en tus encuestas.</p>
+      </div>
+      <section id="companyDashboardProfile" class="card-box company-dashboard-profile"></section>
+      <div class="company-dashboard-metrics">
+        <article class="metric-card">
+          <span class="metric-label">Reseñas</span>
+          <strong id="companyDashboardReviewCount">0</strong>
+          <span class="metric-trend">Opiniones recibidas</span>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">Puntuación promedio</span>
+          <strong id="companyDashboardAverage">0/5</strong>
+          <span class="metric-trend">De 5 estrellas</span>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">Encuestas</span>
+          <strong id="companyDashboardSurveyCount">0</strong>
+          <span class="metric-trend">Publicadas por tu empresa</span>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">Respuestas</span>
+          <strong id="companyDashboardVoteCount">0</strong>
+          <span class="metric-trend">En tus encuestas</span>
+        </article>
+      </div>
+      <div class="company-dashboard-columns">
+        <section class="card-box">
+          <span class="sub-tag">COMENTARIOS DE CLIENTES</span>
+          <h3>Opiniones sobre tu empresa</h3>
+          <div id="companyDashboardReviews" class="company-dashboard-list"></div>
+        </section>
+        <section class="card-box">
+          <span class="sub-tag">ENCUESTAS</span>
+          <h3>Encuestas de tu empresa</h3>
+          <div id="companyDashboardSurveys" class="company-dashboard-list"></div>
+        </section>
+      </div>
+      <section class="card-box company-notes-section" aria-labelledby="companyNotesTitle">
+        <div class="company-notes-heading">
+          <div>
+            <span class="sub-tag">BITÁCORA DE MEJORAS</span>
+            <h3 id="companyNotesTitle">Notas y apuntes</h3>
+            <p>Registra ideas, pendientes y mejoras para tu empresa.</p>
+          </div>
+          <button id="newCompanyNoteButton" class="btn-primary" type="button" aria-haspopup="dialog" aria-controls="companyNoteEditorDialog">+ Nueva nota</button>
+        </div>
+        <div class="company-notes-toolbar">
+          <label class="company-note-visually-hidden" for="companyNotesSearch">Buscar notas</label>
+          <input id="companyNotesSearch" type="search" placeholder="Buscar notas…" aria-label="Buscar notas" />
+        </div>
+        <p id="companyNotesStatus" class="form-status" role="status" aria-live="polite"></p>
+        <div id="companyNotesGrid" class="company-notes-grid" aria-live="off"></div>
+      </section>
+      <dialog id="companyNoteEditorDialog" class="app-dialog company-note-editor-dialog" aria-labelledby="companyNoteDialogTitle">
+        <form id="companyNoteForm" class="company-note-dialog-content">
+          <header class="company-note-dialog-heading">
+            <div>
+              <span class="sub-tag">NOTA DE EMPRESA</span>
+              <h2 id="companyNoteDialogTitle">Nueva nota</h2>
+            </div>
+            <button id="closeCompanyNoteEditor" class="icon-button" type="button" aria-label="Cerrar editor de nota">×</button>
+          </header>
+          <label class="company-note-field">
+            <span>Título</span>
+            <input id="companyNoteTitleInput" type="text" maxlength="120" placeholder="Escribe un título breve" />
+          </label>
+          <label class="company-note-field">
+            <span>Contenido</span>
+            <textarea id="companyNoteContentInput" rows="6" maxlength="10000" placeholder="Escribe tus ideas, decisiones o próximos pasos…"></textarea>
+          </label>
+          <section class="company-note-tasks" aria-labelledby="companyNoteTasksTitle">
+            <div class="company-note-tasks-heading">
+              <div>
+                <h3 id="companyNoteTasksTitle">Lista de tareas</h3>
+                <p>Agrega tareas para dar seguimiento a los cambios.</p>
+              </div>
+            </div>
+            <div class="company-note-task-entry">
+              <label class="company-note-visually-hidden" for="companyNoteTaskInput">Tarea pendiente</label>
+              <input id="companyNoteTaskInput" type="text" maxlength="250" placeholder="Tarea pendiente" />
+              <button id="companyNoteAddTaskButton" class="btn-secondary" type="button">Agregar</button>
+            </div>
+            <ul id="companyNoteTaskList" class="company-note-task-list"></ul>
+          </section>
+          <div class="company-note-editor-options">
+            <label class="company-note-field company-note-category-field">
+              <span>Etiqueta</span>
+              <select id="companyNoteCategorySelect" aria-label="Categoría de la nota">
+                <option value="general">General</option>
+                <option value="ideas">Ideas</option>
+                <option value="pending">Cambios pendientes</option>
+                <option value="urgent">Urgente</option>
+              </select>
+            </label>
+            <button id="companyNotePinButton" class="btn-secondary" type="button">Fijar arriba</button>
+          </div>
+          <p id="companyNoteEditorStatus" class="form-status" role="status" aria-live="polite"></p>
+          <div class="company-note-editor-actions">
+            <button id="companyNoteDeleteButton" class="btn-secondary company-note-delete-button" type="button" hidden>Eliminar nota</button>
+            <span class="company-note-editor-spacer"></span>
+            <button id="cancelCompanyNoteEditor" class="btn-secondary" type="button">Cancelar</button>
+            <button id="saveCompanyNoteButton" class="btn-primary" type="submit">Guardar nota</button>
+          </div>
+        </form>
+      </dialog>
+      <dialog id="companyNoteConfirmationDialog" class="app-dialog company-note-confirmation-dialog" aria-labelledby="companyNoteConfirmationTitle" aria-describedby="companyNoteConfirmationMessage">
+        <div class="company-note-confirmation-content">
+          <div class="company-note-confirmation-icon" aria-hidden="true">!</div>
+          <div>
+            <span class="sub-tag">NOTA DE EMPRESA</span>
+            <h2 id="companyNoteConfirmationTitle">Confirmar acción</h2>
+            <p id="companyNoteConfirmationMessage"></p>
+          </div>
+          <div class="company-note-confirmation-actions">
+            <button id="companyNoteConfirmationCancel" class="btn-secondary" type="button">Cancelar</button>
+            <button id="companyNoteConfirmationConfirm" class="btn-danger" type="button">Confirmar</button>
+          </div>
+        </div>
+      </dialog>
+    </section>
+
+    <section id="companiesModule" class="module-page company-module" role="tabpanel" aria-labelledby="companiesTab" hidden>
+      <div class="section-title-group module-heading">
+        <span class="sub-tag">MÓDULO 03</span>
+        <h2>Empresas</h2>
+        <p>Consulta el desempeño, la reputación y las opiniones de cada empresa.</p>
+      </div>
+      <section id="companyProfile" class="card-box company-profile"></section>
+      <section id="companyDrivers" class="card-box consumer-drivers" aria-labelledby="companyDriversTitle" hidden>
+        <div class="consumer-drivers-heading">
+          <div>
+            <span class="sub-tag">TERMÓMETRO DE COMPRA</span>
+            <h2 id="companyDriversTitle">Termómetro de Psicología del Consumidor</h2>
+            <p>Valores registrados o estimados a partir de reseñas y calificaciones.</p>
+          </div>
+        </div>
+        <div id="companyDriversContent" class="consumer-drivers-content"></div>
+      </section>
+      <section id="companyCampaign" class="card-box company-campaign" aria-labelledby="companyCampaignTitle" hidden>
+        <div class="campaign-heading">
+          <div>
+            <span class="sub-tag">SIMULADOR DE CAMPAÑA</span>
+            <h2 id="companyCampaignTitle">Simulador de Campaña / Diagnóstico Rápido</h2>
+            <p>Construye una estrategia guiada a partir del objetivo, los drivers y las reseñas de esta marca.</p>
+            <p id="campaignSelectionSummary" class="campaign-selection-summary" aria-live="polite"></p>
+          </div>
+          <div class="campaign-guided-controls">
+            <div class="form-group campaign-objective">
+              <label for="campaignObjective">1. Objetivo de campaña</label>
+              <select id="campaignObjective">
+                <option value="captacion">Captación</option>
+                <option value="conversion">Conversión</option>
+                <option value="fidelizacion">Fidelización</option>
+                <option value="lanzamiento">Lanzamiento</option>
+              </select>
+            </div>
+            <div class="form-group campaign-channel">
+              <label for="campaignChannel">2. Canal / enfoque</label>
+              <select id="campaignChannel">
+                <option value="auto">Recomendación automática</option>
+                <option value="social">Redes sociales y testimonios</option>
+                <option value="paid">Anuncios y captación</option>
+                <option value="landing">Página de venta y educación</option>
+                <option value="crm">Email, fidelización y referidos</option>
+                <option value="service">Atención y experiencia</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div id="companyCampaignContent" class="campaign-content"></div>
+      </section>
+      <section id="companyExecutiveSummary" class="card-box company-executive-summary" aria-labelledby="companyExecutiveSummaryTitle" hidden>
+        <div class="executive-summary-heading">
+          <div>
+            <h2 id="companyExecutiveSummaryTitle">Resumen Ejecutivo</h2>
+            <p>Indicadores clave y diagnóstico listo para compartir con tu equipo.</p>
+          </div>
+          <button id="copyCompanyDiagnosisButton" class="btn-secondary" type="button">Copiar diagnóstico</button>
+        </div>
+        <div id="companyExecutiveSummaryContent" class="executive-summary-content"></div>
+        <p id="companyExecutiveSummaryStatus" class="form-status" role="status" aria-live="polite"></p>
+      </section>
+      <section class="card-box company-reviews">
+        <div class="table-header">
+          <div class="module-chart-heading">
+            <div class="module-chart-heading-copy">
+              <span class="sub-tag">OPINIONES DE CLIENTES</span>
+              <h2 id="companyReviewsTitle">Reseñas de la empresa</h2>
+            </div>
+          </div>
+          <input type="search" id="companySearch" placeholder="Buscar en esta empresa..." aria-label="Buscar en las reseñas de esta empresa" />
+        </div>
+        <div id="companyReviewList" class="company-review-list"></div>
+      </section>
+    </section>
+
+    <section id="comparatorModule" class="module-page comparator-module" role="tabpanel" aria-labelledby="comparatorTab" hidden>
+      <div class="section-title-group">
+        <span class="sub-tag">MÓDULO 05 · BENCHMARKING</span>
+        <h2>Comparador</h2>
+        <p>Compara el desempeño y los drivers de compra de dos empresas.</p>
+      </div>
+      <section class="card-box comparator-controls" aria-label="Empresas para comparar">
+        <div class="benchmark-selectors">
+          <div class="form-group">
+            <label for="benchmarkCompanyA">Empresa A</label>
+            <select id="benchmarkCompanyA"></select>
+          </div>
+          <span class="benchmark-versus" aria-hidden="true">VS</span>
+          <div class="form-group">
+            <label for="benchmarkCompanyB">Empresa B</label>
+            <select id="benchmarkCompanyB"></select>
+          </div>
+        </div>
+      </section>
+      <section id="benchmarkResults" class="benchmark-results" aria-live="polite"></section>
+    </section>
+
+    <section id="surveysModule" class="module-page surveys-layout" role="tabpanel" aria-labelledby="surveysTab" hidden>
+      <div class="section-title-group module-heading">
+        <span class="sub-tag">MÓDULO 04</span>
+        <h2>Encuestas</h2>
+        <p>Escucha a tus clientes y descubre qué necesita mejorar cada empresa.</p>
+      </div>
+      <div class="survey-top-grid">
+        <section id="surveyCreatePanel" class="card-box survey-create" hidden>
+          <span class="sub-tag">NUEVA ENCUESTA</span>
+          <h2>¿Qué podemos mejorar?</h2>
+          <p class="card-subtitle">Crea una pregunta y agrega opciones separadas por comas.</p>
+          <form id="surveyForm">
+            <div class="form-group">
+              <div id="surveyPublisherSelector">
+                <label id="surveyPublisherLabel">Publicar encuesta para</label>
+                <select id="surveyPublisherType" aria-labelledby="surveyPublisherLabel">
+                  <option value="company">Mi empresa</option>
+                  <option value="community">La comunidad</option>
+                </select>
+                <span id="surveyPublisherFixed" class="survey-publisher-fixed" hidden>Mi empresa</span>
+              </div>
+              <span id="surveyPublisherHint" class="input-hint">Las encuestas de usuarios normales se publican para la comunidad.</span>
+            </div>
+            <div class="form-group">
+              <label for="surveyCategory">Categoría</label>
+              <select id="surveyCategory" required>
+                <option value="" disabled selected>Selecciona una categoría</option>
+                <option value="Tecnología">Tecnología</option>
+                <option value="Belleza">Belleza</option>
+                <option value="Moda">Moda</option>
+                <option value="Café">Café</option>
+                <option value="Joyería">Joyería</option>
+                <option value="Gráfica y diseño">Gráfica y diseño</option>
+                <option value="Alimentos">Alimentos</option>
+                <option value="Alimentos y bebidas">Alimentos y bebidas</option>
+                <option value="Deportes">Deportes</option>
+                <option value="Retail">Retail</option>
+                <option value="Logística">Logística</option>
+                <option value="Otra">Otra</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="surveyQuestion">Pregunta</label>
+              <input id="surveyQuestion" type="text" maxlength="160" placeholder="¿Qué te gustaría que mejoráramos?" required />
+            </div>
+            <div class="form-group">
+              <label for="surveyOptions">Opciones de respuesta</label>
+              <input id="surveyOptions" type="text" placeholder="Más variedad, Mejor atención, Precios" required />
+              <span class="input-hint">Escribe entre 2 y 5 opciones, separadas por comas.</span>
+            </div>
+            <button type="submit" class="btn-primary">Publicar encuesta</button>
+            <p id="surveyFormStatus" class="form-status" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <aside class="card-box survey-insights">
+          <div class="module-chart-heading">
+            <div class="module-chart-heading-copy">
+              <span class="sub-tag">PANORAMA DE PARTICIPACIÓN</span>
+              <h2>Las ideas que impulsan mejoras</h2>
+            </div>
+          </div>
+          <p class="card-subtitle">Actividad de las encuestas y respuestas por categoría.</p>
+          <div id="surveyInsights" class="survey-insights-content" aria-label="Resumen visual de encuestas y respuestas"></div>
+        </aside>
+      </div>
+
+      <div class="survey-browser">
+        <div class="survey-list-header">
+          <div>
+            <span class="sub-tag">PARTICIPA</span>
+            <h2>Encuestas activas</h2>
+          </div>
+          <select id="surveyCategoryFilter" aria-label="Filtrar encuestas por categoría">
+            <option value="Todas">Todas las categorías</option>
+            <option value="Tecnología">Tecnología</option>
+            <option value="Belleza">Belleza</option>
+            <option value="Moda">Moda</option>
+            <option value="Café">Café</option>
+            <option value="Joyería">Joyería</option>
+            <option value="Gráfica y diseño">Gráfica y diseño</option>
+            <option value="Alimentos">Alimentos</option>
+            <option value="Alimentos y bebidas">Alimentos y bebidas</option>
+            <option value="Deportes">Deportes</option>
+            <option value="Retail">Retail</option>
+            <option value="Logística">Logística</option>
+            <option value="Otra">Otra</option>
+          </select>
+        </div>
+        <div id="surveyGroups" class="survey-groups">
+          <section class="card-box survey-group community-survey-group" aria-labelledby="communitySurveysTitle">
+            <div class="survey-group-heading">
+              <span class="survey-group-icon community-icon" aria-hidden="true">C</span>
+              <div>
+                <h3 id="communitySurveysTitle">Encuestas de la comunidad</h3>
+                <p>Opiniones abiertas para todos.</p>
+              </div>
+            </div>
+            <div id="communitySurveyList" class="survey-list"></div>
+          </section>
+          <section class="card-box survey-group company-survey-group" aria-labelledby="companySurveysTitle">
+            <div class="survey-group-heading">
+              <span class="survey-group-icon company-icon" aria-hidden="true">E</span>
+              <div>
+                <h3 id="companySurveysTitle">Encuestas de empresas</h3>
+                <p>Preguntas publicadas por una empresa.</p>
+              </div>
+            </div>
+            <div id="companySurveyList" class="survey-list"></div>
+          </section>
+        </div>
+        <p id="surveyActionStatus" class="form-status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="companyLogoDialog" class="app-dialog" aria-labelledby="companyLogoDialogTitle">
+    <div class="app-dialog-content">
+      <div id="companyLogoPermissionPrompt" class="logo-permission-prompt" hidden>
+        <span class="sub-tag">PERSONALIZA TU EMPRESA</span>
+        <h2 id="companyLogoDialogTitle">¿Permites elegir una foto para el logo?</h2>
+        <p>StudioMCD solo accederá a la imagen que selecciones. El logo elegido será público en el perfil de tu empresa.</p>
+        <div class="dialog-actions">
+          <button id="cancelLogoPermissionButton" class="btn-secondary" type="button">Ahora no</button>
+          <button id="allowLogoGalleryButton" class="btn-primary" type="button">Sí, abrir galería</button>
+        </div>
+      </div>
+      <div id="companyLogoOptions" class="company-logo-options">
+        <h2>Elige tu logo</h2>
+        <p id="companyLogoCategoryLabel" class="card-subtitle"></p>
+        <p>Elige una ilustración individual por categoría o personaliza su color de fondo.</p>
+        <div id="companyLogoPresets" class="logo-preset-grid"></div>
+        <fieldset class="logo-palette-fieldset">
+          <legend>Color de fondo del logo</legend>
+          <div id="companyLogoPalette" class="logo-color-palette" role="group" aria-label="Colores de fondo predefinidos"></div>
+        </fieldset>
+        <label class="logo-upload-label" for="companyLogoFile">O usa una foto de tu dispositivo</label>
+        <input id="companyLogoFile" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+        <button id="chooseCompanyLogoFileButton" class="btn-secondary" type="button">Elegir otra foto</button>
+        <button id="saveCompanyLogoPreferencesButton" class="btn-primary" type="button">Guardar logo y color</button>
+        <p id="companyLogoStatus" class="form-status" role="status" aria-live="polite"></p>
+        <div class="dialog-actions">
+          <button id="closeCompanyLogoDialog" class="btn-secondary" type="button">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="reviewDeleteConfirmationDialog" class="app-dialog company-note-confirmation-dialog" aria-labelledby="reviewDeleteConfirmationTitle" aria-describedby="reviewDeleteConfirmationMessage">
+    <div class="company-note-confirmation-content">
+      <div class="company-note-confirmation-icon" aria-hidden="true">!</div>
+      <div>
+        <h2 id="reviewDeleteConfirmationTitle">Eliminar opinión</h2>
+        <p id="reviewDeleteConfirmationMessage">¿Eliminar tu comentario? Esta acción no se puede deshacer.</p>
+      </div>
+      <div class="company-note-confirmation-actions">
+        <button id="reviewDeleteConfirmationCancel" class="btn-secondary" type="button">Cancelar</button>
+        <button id="reviewDeleteConfirmationConfirm" class="btn-danger company-note-confirmation-destructive" type="button">Eliminar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <footer class="footer">
+    <p>© 2026 StudioMCD. Inteligencia de mercado accesible.</p>
+  </footer>
+  </div>
+
+  <div id="brandIntro" class="brand-intro" aria-hidden="true">
+    <div class="brand-intro-stage">
+      <span class="brand-intro-halo"></span>
+      <span class="brand-intro-ring"></span>
+      <canvas id="brandIntroComets" class="brand-intro-comets" aria-hidden="true"></canvas>
+      <div class="brand-intro-content">
+        <div class="brand-intro-logo" role="img" aria-label="StudioMCD">
+          <span class="logo-icon" aria-hidden="true">
+            <svg class="logo-chart" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M4 19.5H20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              <rect x="5.25" y="12" width="3.5" height="6" rx="1.2" fill="currentColor" opacity=".72" />
+              <rect x="10.25" y="8.5" width="3.5" height="9.5" rx="1.2" fill="currentColor" opacity=".86" />
+              <rect x="15.25" y="4.5" width="3.5" height="13.5" rx="1.2" fill="currentColor" />
+              <path d="m5.5 9.5 4-3 3.5 1 5-4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <span class="logo-text">Stud<span class="brand-intro-i" aria-hidden="true"><span class="brand-intro-i-glyph">ı</span><span class="brand-intro-i-dot"></span><span class="brand-intro-spark brand-intro-spark-one"></span><span class="brand-intro-spark brand-intro-spark-two"></span><span class="brand-intro-spark brand-intro-spark-three"></span></span>o<span class="highlight">MCD</span></span>
+        </div>
+        <span class="brand-intro-caption">ANÁLISIS DE MERCADO</span>
+      </div>
+      <span class="brand-intro-sweep"></span>
+    </div>
+    <section
+      id="brandWelcomeCard"
+      class="brand-welcome-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="brandWelcomeTitle"
+      aria-hidden="true"
+      inert
+    >
+      <div class="brand-welcome-heading">
+        <span class="brand-welcome-eyebrow">STUDIOMCD · ANÁLISIS DE MERCADO</span>
+        <h2 id="brandWelcomeTitle">Bienvenido a StudioMCD</h2>
+      </div>
+      <div class="brand-welcome-grid">
+        <article class="brand-welcome-item">
+          <h3>Qué es StudioMCD</h3>
+          <p>Plataforma de análisis de mercado, pulso de marcas y diagnóstico estratégico.</p>
+        </article>
+        <article class="brand-welcome-item">
+          <h3>Cómo funciona</h3>
+          <p>Evalúa empresas y drivers, registra y analiza comentarios (voz del cliente), compara marcas, gestiona encuestas y estructura planes de acción.</p>
+        </article>
+        <article class="brand-welcome-item">
+          <h3>En qué puede ayudarte</h3>
+          <p>Detecta brechas y patrones críticos, identifica palancas de mejora, prioriza decisiones con base en datos y da seguimiento claro a cada marca.</p>
+        </article>
+      </div>
+      <div class="brand-welcome-footer">
+        <button id="brandWelcomeContinue" class="brand-welcome-continue" type="button">Continuar</button>
+      </div>
+    </section>
+  </div>
+
+  <section id="authGate" class="auth-gate" aria-labelledby="authTitle">
+    <div class="auth-panel">
+      <div class="auth-brand">Studio<span>MCD</span></div>
+      <span class="sub-tag">ANÁLISIS DE MERCADO</span>
+      <h1 id="authTitle">Tu perfil, tu perspectiva</h1>
+      <p class="auth-intro">Crea un perfil para compartir opiniones o administrar la presencia de tu empresa.</p>
+      <div class="auth-mode-switch" role="tablist" aria-label="Acceso a la cuenta">
+        <button id="showLoginButton" class="auth-mode-button active" type="button" role="tab" aria-selected="true">Iniciar sesión</button>
+        <button id="showSignupButton" class="auth-mode-button" type="button" role="tab" aria-selected="false">Crear perfil</button>
+      </div>
+      <form id="authForm">
+        <fieldset id="signupFields" class="auth-signup-fields" disabled hidden>
+          <div class="form-group">
+            <label for="accountType">Tipo de perfil</label>
+            <select id="accountType">
+              <option value="user">Usuario</option>
+              <option value="community">Comunidad</option>
+              <option value="company">Empresa</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label id="fullNameLabel" for="fullName">Nombre completo</label>
+            <input id="fullName" type="text" minlength="2" maxlength="100" autocomplete="name" />
+          </div>
+          <div class="form-group">
+            <label for="username">Usuario (@usuario)</label>
+            <input id="username" type="text" minlength="3" maxlength="31" placeholder="@usuario" autocomplete="username" required />
+            <span class="input-hint">Debe ser único. Se guarda en minúsculas y sin espacios; puedes escribirlo con o sin @.</span>
+          </div>
+          <fieldset id="signupChallengeFields" class="auth-company-fields">
+            <legend>Pregunta de desafío</legend>
+            <div class="form-group">
+              <label for="signupChallengeQuestion">Pregunta de desafío</label>
+              <select id="signupChallengeQuestion" required>
+                <option value="" disabled selected>Elige una pregunta</option>
+                <option value="first_pet">¿Cuál fue el nombre de tu primera mascota?</option>
+                <option value="birth_city">¿En qué ciudad naciste?</option>
+                <option value="childhood_nickname">¿Cuál era tu apodo de infancia?</option>
+                <option value="first_school">¿Cómo se llamaba tu primera escuela?</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="signupChallengeAnswer">Respuesta</label>
+              <input id="signupChallengeAnswer" type="password" minlength="2" maxlength="100" autocomplete="new-password" required />
+            </div>
+          </fieldset>
+          <div class="auth-personal-fields">
+            <div class="form-group">
+              <label for="personalPhone">Teléfono (opcional)</label>
+              <input id="personalPhone" type="tel" maxlength="32" autocomplete="tel" />
+            </div>
+            <div class="form-group">
+              <label for="personalCity">Ciudad (opcional)</label>
+              <input id="personalCity" type="text" maxlength="100" autocomplete="address-level2" />
+            </div>
+          </div>
+          <fieldset id="companySignupFields" class="auth-company-fields" disabled hidden>
+            <legend>Información de la empresa</legend>
+            <div class="form-group">
+              <label for="signupCompanyName">Nombre comercial</label>
+              <input id="signupCompanyName" type="text" minlength="2" maxlength="120" autocomplete="organization" />
+            </div>
+            <div class="form-group">
+              <label for="signupCompanyCategory">Categoría</label>
+              <select id="signupCompanyCategory">
+                <option value="Belleza">Belleza</option>
+                <option value="Tecnología">Tecnología</option>
+                <option value="Moda">Moda</option>
+                <option value="Café">Café</option>
+                <option value="Joyería">Joyería</option>
+                <option value="Gráfica y diseño">Gráfica y diseño</option>
+                <option value="Alimentos">Alimentos</option>
+                <option value="Alimentos y bebidas">Alimentos y bebidas</option>
+                <option value="Deportes">Deportes</option>
+                <option value="Retail">Retail</option>
+                <option value="Logística">Logística</option>
+                <option value="Otra">Otra</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="signupCompanyDescription">¿A qué se dedica la empresa?</label>
+              <textarea id="signupCompanyDescription" rows="3" minlength="20" maxlength="600"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="signupCompanyWebsite">Sitio web (opcional)</label>
+              <input id="signupCompanyWebsite" type="url" maxlength="250" placeholder="https://ejemplo.com" autocomplete="url" />
+            </div>
+            <div class="auth-personal-fields">
+              <div class="form-group">
+                <label for="signupCompanyPhone">Teléfono de la empresa (opcional)</label>
+                <input id="signupCompanyPhone" type="tel" maxlength="32" />
+              </div>
+              <div class="form-group">
+                <label for="signupCompanyCity">Ciudad de la empresa (opcional)</label>
+                <input id="signupCompanyCity" type="text" maxlength="100" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="signupCompanyContactEmail">Correo de contacto (opcional)</label>
+              <input id="signupCompanyContactEmail" type="email" maxlength="254" autocomplete="email" />
+            </div>
+          </fieldset>
+        </fieldset>
+        <div class="form-group">
+          <label for="authEmail">Correo electrónico</label>
+          <input id="authEmail" type="email" required maxlength="254" autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label for="authPassword">Contraseña</label>
+          <input id="authPassword" type="password" required minlength="8" autocomplete="current-password" />
+          <span id="passwordHint" class="input-hint" hidden>Usa al menos 8 caracteres.</span>
+        </div>
+        <div id="passwordConfirmationGroup" class="form-group" hidden>
+          <label for="authPasswordConfirm">Confirmar contraseña</label>
+          <input id="authPasswordConfirm" type="password" minlength="8" autocomplete="new-password" />
+        </div>
+        <button id="authSubmitButton" type="submit" class="btn-primary">Iniciar sesión</button>
+        <button id="forgotPasswordButton" class="forgot-password-button" type="button">Olvidé mi contraseña</button>
+        <p id="authStatus" class="form-status" role="status" aria-live="polite"></p>
+      </form>
+      <p class="auth-security-note">Usa tu correo y contraseña para iniciar sesión. La cuenta se activa sin confirmación por correo.</p>
+    </div>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="supabase-config.js"></script>
+  <script src="app.js"></script>
+  <script src="supabase-client.js"></script>
+</body>
+</html>

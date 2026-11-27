@@ -1,0 +1,119 @@
+[
+  {
+    "id": 1,
+    "user": "Carlos Mendoza",
+    "brand": "Inversiones C&J",
+    "category": "Moda",
+    "sentiment": "Positivo",
+    "score": 90,
+    "feedback": "Excelente calidad en los textiles y entregas súper puntuales en toda la zona."
+  },
+  {
+    "id": 2,
+    "user": "Mariana Gómez",
+    "brand": "Inversiones C&J",
+    "category": "Moda",
+    "sentiment": "Negativo",
+    "score": 35,
+    "feedback": "Me llegó el pedido cambiado y tardaron 4 días en solucionarme por soporte."
+  },
+  {
+    "id": 3,
+    "user": "Alejandro Silva",
+    "brand": "Andes Tech",
+    "category": "Tecnología",
+    "sentiment": "Positivo",
+    "score": 95,
+    "feedback": "Los servidores y componentes de red tienen un rendimiento brutal y garantía real."
+  },
+  {
+    "id": 4,
+    "user": "Valeria Rojas",
+    "brand": "Andes Tech",
+    "category": "Tecnología",
+    "sentiment": "Neutral",
+    "score": 65,
+    "feedback": "Buenos productos pero los precios subieron bastante este último trimestre."
+  },
+  {
+    "id": 5,
+    "user": "Andrea Benítez",
+    "brand": "Lumière Café",
+    "category": "Alimentos y bebidas",
+    "sentiment": "Positivo",
+    "score": 88,
+    "feedback": "El café especial y las tortas artesanales son increíbles. Muy buena atención."
+  },
+  {
+    "id": 6,
+    "user": "José Luis Hernández",
+    "brand": "Lumière Café",
+    "category": "Alimentos y bebidas",
+    "sentiment": "Negativo",
+    "score": 40,
+    "feedback": "Demoraron más de 30 minutos en traernos un americano y estaba tibio."
+  },
+  {
+    "id": 7,
+    "user": "Camila Delgado",
+    "brand": "Nova Fit",
+    "category": "Deportes",
+    "sentiment": "Neutral",
+    "score": 60,
+    "feedback": "Las máquinas están bien pero el gimnasio se llena demasiado después de las 5 PM."
+  },
+  {
+    "id": 8,
+    "user": "Gabriel Torres",
+    "brand": "Nova Fit",
+    "category": "Deportes",
+    "sentiment": "Negativo",
+    "score": 25,
+    "feedback": "Traté de congelar la membresía por salud y me cobraron recargos injustificados."
+  },
+  {
+    "id": 9,
+    "user": "Patricia Morales",
+    "brand": "Verde Market",
+    "category": "Retail",
+    "sentiment": "Negativo",
+    "score": 30,
+    "feedback": "Faltan bastantes productos frescos y las filas para pagar son interminables."
+  },
+  {
+    "id": 10,
+    "user": "Sofía Paredes",
+    "brand": "Aura Skin",
+    "category": "Belleza",
+    "sentiment": "Positivo",
+    "score": 92,
+    "feedback": "Sus cremas hidratantes me dejaron la piel super suave desde el primer uso."
+  },
+  {
+    "id": 11,
+    "user": "Ricardo Blanco",
+    "brand": "Pulse Mobile",
+    "category": "Tecnología",
+    "sentiment": "Neutral",
+    "score": 58,
+    "feedback": "Batería bastante aceptable pero el software a veces se traba en multitarea."
+  },
+  {
+    "id": 12,
+    "user": "Daniela Castillo",
+    "brand": "Servipallet",
+    "category": "Logística",
+    "sentiment": "Positivo",
+    "score": 94,
+    "feedback": "La reparación de pallets y la madera tratada cumplieron 100% con los estándares de carga."
+  },
+  {
+    "id": 13,
+    "user": "Fernando Castillo",
+    "brand": "Servipallet",
+    "category": "Logística",
+    "sentiment": "Neutral",
+    "score": 62,
+    "feedback": "Buen servicio de despacho aunque la cotización tardó un poco más de lo esperado."
+  }
+]
